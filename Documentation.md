@@ -10,7 +10,7 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
    });
 }
 ```
-### Skip method
+## Skip method
 If you don't want to verify (invoke) specific method you can do this:
 ```cs
 protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> builder)
@@ -23,7 +23,7 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
 ```
 In this case **RestVerifier** will check all methods returned by **GetMethods** except _DeleteFile_.
 
-### Specify test values
+## Specify test values
 By default, **RestVerifier** generates random (test) data for every method parameters. If you want to invoke a method with specific values, you can:
 
 ```cs
@@ -37,7 +37,7 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
 ```
 In this example first value will be generated but second is specified as an empty **MemoryStream**;
 
-### Ignore parameter
+## Ignore parameter
 RestVerifier generate a value for every parameter. Then on the ASP.NET side it will verify if all transfered parameters are equals. Basically if your client method has 2 parameters, then RestVerifier expects that in your controller you will also have two parameters. But sometimes this is not the case. You can inform RestVerifier that specific parameter should be ignore (it will not be verified on the server side):
 For example:
 Client side
@@ -62,7 +62,7 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
     });
 }
 ```
-### Simple parameter transformation
+## Simple parameter transformation
 In many cases in client code we use complex type as a parameter value, but we send a single value to the Server (for example ID).
 
 **Client side**
@@ -87,7 +87,7 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<NoteDataService> b
 }
 ```
 
-### Complex parameters transformation
+## Complex parameters transformation
 Sometimes on the client side we have a few parameters but on the Server side we have one class with properties representing all those parameters.
 
 **Client side**
@@ -129,7 +129,7 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
 ```
 In this example we inform **RestVerifier** to create an instance of _UploadAvatarParameter_ class and fill it with the client parameters;
 
-### Transform return value
+## Transform return value
 There are cases when your WebAPI return some value and than your client code convert it to another type. In this case, we need to inform RestVerify, how to deal with this:
 
 **Client side**
@@ -161,7 +161,7 @@ builder.ConfigureVerify(cons =>
 
 **WebAPI** returns type _FileAccessToken_ but client code **Guid** only. In the configuration, we define, how to convert one type to another.
 
-### Global parameters transformation
+## Global parameters transformation
 If you have many client methods where we should ignore the same parameter type, we can configure this globaly.
 
 **Client side**
@@ -200,7 +200,7 @@ builder.ConfigureVerify(cons =>
 ```
 In this example we have two methods with _ManualDTO_ parameter. Do need to ignore them in verification process. We can do this globally (per value Type)
 
-### Global return value transformations
+## Global return value transformations
 
 If we have many **WebAPI** controllers which returns a value with specific type and then on the client code we convert this value to another type, we can inform RestVerifier globally how to deal with this situation
 
@@ -247,9 +247,9 @@ builder.ConfigureVerify(cons =>
 ```
 In this case, our controller methods return **FileStreamResult** but client methods return Stream. In configuration we add a transformation for this situation and it will be used automatically for every method returns **Stream**
 
-### Customize test data creator (AutoFixture)
+## Customize test data creator (AutoFixture)
 By default, **RestVerifier** uses [AutoFixture](https://github.com/AutoFixture/AutoFixture/) library for creating test data. For most types, it works great without any additional configuration. But for some types, we need to provide more information, how to create test values.
-One approach is to create your own **Object Creator** class inherits from the standard one and override **Configure** method. There you have an access to AutoFixture
+One approach is to create your own **Object Creator** class inherits from the standard one and override **Configure** method. There you have an access to **AutoFixture**
 ```cs
 public class NoteBookAppObjectCreator:AutoFixtureObjectCreator
 {
@@ -274,7 +274,7 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
 ```
 Detailed info about **AutoFixture** configuration you can find [here](https://autofixture.github.io/docs/quick-start/)
 
-### Customize objects comparison (FluentAssertions)
+## Customize objects comparison (FluentAssertions)
 By default, **RestVerifier** uses [FluentAssertions](https://fluentassertions.com/) library for objects comparision. For most types, default implementation works great, but of course sometimes our WebAPI uses special types which we should compare differently.
 To override a way how **RestVerifier** compares objects, you can create your own **Comparer Class** inherits from **FluentAssertionComparer** and override **Compare** method.
 ```cs
