@@ -7,16 +7,16 @@ There are three ways, how return type is discovered:
 
 Let's see some examples:
 
-1. If we configure Returns transformation method, the generic parameter will be used to determine type of return value:
+1. If we configure **Returns** transformation method, the generic parameter will be used to determine type of return value:
 ```cs
 _builder.ConfigureVerify(x =>
 {
    x.Verify(b => b.GetPersonNameAction(Behavior.Verify<Guid>())).Returns<PersonDTO>(v => v.Name);
 });
 ```
-In this case PersonDTO will be used as return value type.
+In this case _PersonDTO_ will be used as return value type.
 
-2. If there is no Returns method, defined, RestVerifier will check return type of Action method from Controller. If Action method used specify data type, then it will be used to generate return value:
+2. If there is no Returns method, defined, **RestVerifier** will check return type of Action method from Controller. If Action method used specify data type, then it will be used to generate return value:
 
 ```cs
 [HttpGet("GetPerson")]
@@ -25,9 +25,9 @@ public PersonInfo GetPerson(Guid id)
    return null;
 }
 ```
-In this case Action method returns PersonInfo object, so this type will be used.
+In this case Action method returns _PersonInfo_ object, so this type will be used.
 
-3. If Action method returns IActionResult type, then RestVerifier will check return type of Client method
+3. If Action method returns **IActionResult** type, then **RestVerifier** will check return type of Client method
 
 ```cs
 public async Task<string> GetPersonNameAction(Guid id)
@@ -345,3 +345,75 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
 }
 ```
 Detailed info about **FluentAssertions** configuration you can find [here](https://fluentassertions.com/introduction)
+
+## Parameters matching strategies
+
+By default RestVerifier use a position of every parameter to determine which client parameter compare to specific WebAPI param. For example:
+
+**Client**
+```cs
+public async Task<string> ParametersOrder(string address,string name)
+{
+   var url = GetUrl($"weatherforecast/ParametersOrder?address={address}&name={name}");
+
+   return await Execute(async httpClient =>
+   {
+       var res = await httpClient.GetFromJsonAsync<string>(url, CreateOptions()).ConfigureAwait(false);
+       return res!;
+   }).ConfigureAwait(false);
+}
+```
+
+**ASP.NET**
+```cs
+[HttpGet("ParametersOrder")]
+[Produces("text/json")]
+public string ParametersOrder(string shortName,string newAddress)
+{
+    return null;
+}
+```
+In the default RestVerifier configuration, position of both parameters will be used to match (names are not important). So in this case
+
+_name=shortName_
+
+_address=newAddress_
+
+Of course sometimes this is incorrect, because parameters are places in different order:
+
+**Client**
+```cs
+public async Task<string> ParametersOrder(string address,string name)
+{
+   var url = GetUrl($"weatherforecast/ParametersOrder?address={address}&name={name}");
+
+   return await Execute(async httpClient =>
+   {
+       var res = await httpClient.GetFromJsonAsync<string>(url, CreateOptions()).ConfigureAwait(false);
+       return res!;
+   }).ConfigureAwait(false);
+}
+```
+
+**ASP.NET**
+```cs
+[HttpGet("ParametersOrder")]
+[Produces("text/json")]
+public string ParametersOrder(string address,string name)
+{
+    return null;
+}
+```
+
+In this case first parameter on the client is name, but WebAPI on this position has address. If we use position rule than RestVerifier throw exception.
+To fix this problem, we can use Name matching strategy, where parameters are compared by names.
+To set names matching strategy you can use this code:
+
+```cs
+_builder.UseNameMatchingStrategy();
+```
+
+To be sure that position matching strategy is enabled, use this:
+```cs
+_builder.UsePositionMatchingStrategy();
+```
