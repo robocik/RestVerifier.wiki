@@ -1,4 +1,4 @@
-### Specify methods to tests
+## Specify methods to tests
 By default **RestVerifier** will check every public method in your class. Methods from base classes will be skipped. You can change this scope with **GetMethods**
 
 ```cs
