@@ -1,47 +1,10 @@
-## How RestVerifier determine Type of the returned value from the WebAPI
-**RestVerifier** can also check if data returned from our WebAPI, are tranferred correctly to the client. To do this, it needs to first generate a test data which will be sent from ASP.NET Action method.
-There are three ways, how return type is discovered:
-1. Returns transformation method
-2. Action method in Controller
-3. Return type of client method
+## How RestVerifier return value from the WebAPI
+**RestVerifier** can also check if data returned from our WebAPI, are tranferred correctly to the client. To do this, it needs to first generate a test data which will be sent from ASP.NET Action method. 
+There are three steps in this action
+1. RestVerifier generate a test return value of type taken from the Client method return type
+2. This generated value is directly pass as a result of tested WebAPI method
+3. If your action method returns different type than Client method, you can use Returns transformation method to provide a convertion mechanism.
 
-Let's see some examples:
-
-1. If we configure **Returns** transformation method, the generic parameter will be used to determine type of return value:
-```cs
-_builder.ConfigureVerify(x =>
-{
-   x.Verify(b => b.GetPersonNameAction(Behavior.Verify<Guid>())).Returns<PersonDTO>(v => v.Name);
-});
-```
-In this case _PersonDTO_ will be used as return value type.
-
-2. If there is no Returns method, defined, **RestVerifier** will check return type of Action method from Controller. If Action method used specify data type, then it will be used to generate return value:
-
-```cs
-[HttpGet("GetPerson")]
-public PersonInfo GetPerson(Guid id)
-{
-   return null;
-}
-```
-In this case Action method returns _PersonInfo_ object, so this type will be used.
-
-3. If Action method returns **IActionResult** type, then **RestVerifier** will check return type of Client method
-
-```cs
-public async Task<string> GetPersonNameAction(Guid id)
-{
-    var url = GetUrl($"weatherforecast/GetPersonAction?id={id}");
-
-    return await Execute(async httpClient =>
-    {
-        var res = await httpClient.GetFromJsonAsync<PersonDTO>(url, CreateOptions()).ConfigureAwait(false);
-        return res!.Name;
-    }).ConfigureAwait(false);
-}
-```
-In this case, return type for test data returned from WebAPI will be string
 
 ## Specify methods to tests
 By default **RestVerifier** will check every public method in your class. Methods from base classes will be skipped. You can change this scope with **GetMethods**
