@@ -1,6 +1,12 @@
 ## How RestVerifier determine Type of the returned value from the WebAPI
 **RestVerifier** can also check if data returned from our WebAPI, are tranferred correctly to the client. To do this, it needs to first generate a test data which will be sent from ASP.NET Action method.
 There are three ways, how return type is discovered:
+1. Returns transformation method
+2. Action method in Controller
+3. Return type of client method
+
+Let's see some examples:
+
 1. If we configure Returns transformation method, the generic parameter will be used to determine type of return value:
 ```cs
 _builder.ConfigureVerify(x =>
@@ -9,7 +15,9 @@ _builder.ConfigureVerify(x =>
 });
 ```
 In this case PersonDTO will be used as return value type.
+
 2. If there is no Returns method, defined, RestVerifier will check return type of Action method from Controller. If Action method used specify data type, then it will be used to generate return value:
+
 ```cs
 [HttpGet("GetPerson")]
 public PersonInfo GetPerson(Guid id)
@@ -18,7 +26,9 @@ public PersonInfo GetPerson(Guid id)
 }
 ```
 In this case Action method returns PersonInfo object, so this type will be used.
+
 3. If Action method returns IActionResult type, then RestVerifier will check return type of Client method
+
 ```cs
 public async Task<string> GetPersonNameAction(Guid id)
 {
