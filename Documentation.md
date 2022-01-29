@@ -1,3 +1,38 @@
+## How RestVerifier determine Type of the returned value from the WebAPI
+**RestVerifier** can also check if data returned from our WebAPI, are tranferred correctly to the client. To do this, it needs to first generate a test data which will be sent from ASP.NET Action method.
+There are three ways, how return type is discovered:
+1. If we configure Returns transformation method, the generic parameter will be used to determine type of return value:
+```cs
+_builder.ConfigureVerify(x =>
+{
+   x.Verify(b => b.GetPersonNameAction(Behavior.Verify<Guid>())).Returns<PersonDTO>(v => v.Name);
+});
+```
+In this case PersonDTO will be used as return value type.
+2. If there is no Returns method, defined, RestVerifier will check return type of Action method from Controller. If Action method used specify data type, then it will be used to generate return value:
+```cs
+[HttpGet("GetPerson")]
+public PersonInfo GetPerson(Guid id)
+{
+   return null;
+}
+```
+In this case Action method returns PersonInfo object, so this type will be used.
+3. If Action method returns IActionResult type, then RestVerifier will check return type of Client method
+```cs
+public async Task<string> GetPersonNameAction(Guid id)
+{
+    var url = GetUrl($"weatherforecast/GetPersonAction?id={id}");
+
+    return await Execute(async httpClient =>
+    {
+        var res = await httpClient.GetFromJsonAsync<PersonDTO>(url, CreateOptions()).ConfigureAwait(false);
+        return res!.Name;
+    }).ConfigureAwait(false);
+}
+```
+In this case, return type for test data returned from WebAPI will be string
+
 ## Specify methods to tests
 By default **RestVerifier** will check every public method in your class. Methods from base classes will be skipped. You can change this scope with **GetMethods**
 
@@ -38,21 +73,23 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
 In this example first value will be generated but second is specified as an empty **MemoryStream**;
 
 ## Ignore parameter
-RestVerifier generate a value for every parameter. Then on the ASP.NET side it will verify if all transfered parameters are equals. Basically if your client method has 2 parameters, then RestVerifier expects that in your controller you will also have two parameters. But sometimes this is not the case. You can inform RestVerifier that specific parameter should be ignore (it will not be verified on the server side):
+**RestVerifier** assumes that every client method parameter will be sent to the WebAPI and therefore generate a value for every parameter and register it for verification. Then on the ASP.NET side it will verify if all transfered parameters are equals. Basically if your client method has 2 parameters, then **RestVerifier** expects that in your controller you will also have two parameters. But sometimes this is not the case. You can inform **RestVerifier** that specific parameter should be ignore (it will not be verified on the server side):
+
 For example:
-Client side
+**Client side**
 ```cs
 Task UploadAvatarFull(UploadFileParam fileParam, Stream fileContent);
 ```
 
-ASP.NET
+**ASP.NET**
 ```cs
 [HttpPost("uploadAvatarFull")]
 public async Task<IActionResult> UploadAvatarFull([FromBody]UploadFileParam? meta )
 ```
 
-Only first parameter is send to the server and should be check. Second (Stream) should be ignored. Here is a configuration:
+Only first parameter is send to the server and should be check. Second (**Stream**) should be ignored. Here is a configuration:
     
+**Configuration**
 ```cs
 protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> builder)
 {
