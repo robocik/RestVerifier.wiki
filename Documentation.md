@@ -1,10 +1,32 @@
-## How RestVerifier return value from the WebAPI
+## Return Value
+### How RestVerifier return value from the WebAPI
 **RestVerifier** can also check if data returned from our WebAPI, are transferred correctly to the client. To do this, it needs to first generate a test data which will be sent from ASP.NET Action method. 
 There are three steps in this action
 1. RestVerifier generate a test return value of type taken from the Client method return type
 2. This generated value is directly pass as a result of tested WebAPI method
 3. If your action method returns different type than Client method, you can use **Returns** transformation method to provide a convertion mechanism.
 
+**RestVerifier** checks also potential problems:
+* **Action method returns value but client code not:**
+
+**Client side**
+```cs
+async Task GetPerson(Guid id)
+```
+**ASP.NET**
+```cs
+[HttpGet("GetPerson")]
+public PersonDTO GetPerson(Guid id)
+```
+In this example RestVerifier throws exception. If this is not a bug, you can use **NoReturn**.
+
+**Configuration**
+```cs
+_builder.ConfigureVerify(x =>
+{
+   x.Verify(b => b.GetPerson()).NoReturn();
+});
+```
 
 ## Specify methods to tests
 By default **RestVerifier** will check every public method in your class. Methods from base classes will be skipped. You can change this scope with **GetMethods**
