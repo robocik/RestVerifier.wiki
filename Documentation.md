@@ -250,7 +250,7 @@ public string ParametersOrder(string shortName,string newAddress)
     return null;
 }
 ```
-In the default RestVerifier configuration, position of both parameters will be used to match (names are not important). So in this case
+In the default **RestVerifier** configuration, position of both parameters will be used to match (names are not important). So in this case
 
 _name=shortName_
 
@@ -302,9 +302,9 @@ _builder.UsePositionMatchingStrategy();
 There are three steps in this action
 1. RestVerifier generate a test return value of type taken from the Client method return type
 2. This generated value is directly pass as a result of tested WebAPI method
-3. If your action method returns different type than Client method, you can use **Returns** transformation method to provide a convertion mechanism.
+3. If your action method returns different type than Client method, you can use [Returns](#Transform-return-value) transformation method to provide a convertion mechanism.
 
-**RestVerifier** checks also potential problems:
+### **RestVerifier** checks also potential problems:
 * **Action method returns value but client code not:**
 
 **Client side**
@@ -350,6 +350,10 @@ _builder.ConfigureVerify(x =>
 * **Exception has been thrown on the server side but client didn't throw exception**
 
 In this situation we assume that if any exception is throw on the server, client should react on this and also throw exception (type of the exception is not relevant). 
+
+* **Request didn't reach WebAPI**
+
+When **RestVerifier** invoke your client methods, it assumes that this will send request to your WebAPI. If request is not send, then exception will be thrown.
 
 ### Transform return value
 There are cases when your WebAPI return some value and than your client code convert it to another type. In this case, we need to inform **RestVerify**, how to deal with this:
