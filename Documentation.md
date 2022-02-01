@@ -23,7 +23,7 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
     });
 }
 ```
-In this case **RestVerifier** will check all methods returned by **GetMethods** except _DeleteFile_.
+In this case **RestVerifier** will check all methods returned by [GetMethods](#specify-methods-to-tests) except _DeleteFile_.
 
 ### Customize test data creator (AutoFixture)
 By default, **RestVerifier** uses [AutoFixture](https://github.com/AutoFixture/AutoFixture/) library for creating test data. For most types, it works great without any additional configuration. But for some types, we need to provide more information, how to create test values.
@@ -69,6 +69,7 @@ public class NoteBookAppAssertionComparer : FluentAssertionComparer
 }
 ```
 The last step is to configure **RestVerifier** to use this class
+
 ```cs
 protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> builder)
 {
@@ -79,13 +80,13 @@ Detailed info about **FluentAssertions** configuration you can find [here](https
 
 ### Strict and Loose mode
 
-Be default **RestVerifier** is in _Loose_ mode. In this mode, all methods returned by GetMethods will be executed and tested. To skip a specific method, you can mark it as Skip().
+Be default **RestVerifier** is in _Loose_ mode. In this mode, all methods returned by [GetMethods](#specify-methods-to-tests) will be executed and tested. To skip a specific method, you can mark it as [Skip()](#skip-method).
 
-If you want to have a better control on what methods should be tested (probably you would like to run only one method), then you can switch to Strict mode. In this mode, RestVerifier will test only methods configured in ConfigureVerify or ConfigureSetup section. So basically you need to provide a list of methods to test. Of course still methods you configure must be included in GetMethods!
+If you want to have a better control on what methods should be tested (probably you would like to run only one method), then you can switch to **Strict** mode. In this mode, **RestVerifier** will test only methods configured in **ConfigureVerify** or **ConfigureSetup** section. So basically you need to provide a list of methods to test. Of course still methods you configure must be included in [GetMethods](#specify-methods-to-tests)!
 
 **Example**
 
-GetMethods retunrs:
+**GetMethods** returns:
 `GetMethod1`
 `GetMethod2`
 `GetMethod3`
@@ -108,6 +109,8 @@ _builder.ConfigureSetup(x =>
 In **Loose **mode all methods will be tested `GetMethod1` `GetMethod2` `GetMethod3` `GetMethod4`
 
 In **Strict** mode only configured methods will be tested: `GetMethod1` `GetMethod3`
+
+
 
 ## Parameters
 
@@ -152,6 +155,7 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
     });
 }
 ```
+
 ### Simple parameter transformation
 In many cases in client code we use complex type as a parameter value, but we send a single value to the Server (for example ID).
 
@@ -312,7 +316,7 @@ async Task GetPerson(Guid id)
 [HttpGet("GetPerson")]
 public PersonDTO GetPerson(Guid id)
 ```
-In this example RestVerifier throws exception. If this is not a bug, you can use **NoReturn**.
+In this example **RestVerifier** throws exception. If this is not a bug, you can use **NoReturn()**.
 
 **Configuration**
 ```cs
@@ -321,6 +325,7 @@ _builder.ConfigureVerify(x =>
    x.Verify(b => b.GetPerson()).NoReturn();
 });
 ```
+
 * **Return type of Action method and client method are different**
 
 **Client side**
@@ -332,7 +337,7 @@ Task<string> GetPersonName(Guid id)
 [HttpGet("GetPerson")]
 public PersonDTO GetPerson(Guid id)
 ```
-In this example **RestVerifier** throws exception. To handle this situation, you need to use Returns method and tell **RestVerifier** how to convert client return type to server return type
+In this example **RestVerifier** throws exception. To handle this situation, you need to use [Returns](#Transform-return-value) method and tell **RestVerifier** how to convert client return type to server return type
 
 **Configuration**
 ```cs
@@ -419,7 +424,7 @@ In this example we have two methods with _ManualDTO_ parameter. Do need to ignor
 
 ### Global return value transformations
 
-If we have many **WebAPI** controllers which returns a value with specific type and then on the client code we convert this value to another type, we can inform RestVerifier globally how to deal with this situation
+If we have many **WebAPI** controllers which returns a value with specific type and then on the client code we convert this value to another type, we can inform **RestVerifier** globally how to deal with this situation
 
 **Client side**
 ```cs
@@ -464,10 +469,11 @@ builder.ConfigureVerify(cons =>
 ```
 In this case, our controller methods return **FileStreamResult** but client methods return Stream. In configuration we add a transformation for this situation and it will be used automatically for every method returns **Stream**
 
+
 ## Exceptions
 
 ### Enable checking exception handling
-RestVerifier by default, checks a normal scenarios which is returning invoking WebAPI method without exceptions and return value. In this mode, RestVerifier instead of returning a value from WebAPI, it will throw exception. On the client side, it will check if client method also throw any exception. If not, this will be reported as a bug.
+**RestVerifier** by default, checks a normal scenarios which is returning invoking WebAPI method without exceptions and return value. In this mode, **RestVerifier** instead of returning a value from WebAPI, it will throw exception. On the client side, it will check if client method also throw any exception. If not, this will be reported as a bug.
 
 **Configuration**
 ```cs
