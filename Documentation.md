@@ -77,6 +77,38 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
 ```
 Detailed info about **FluentAssertions** configuration you can find [here](https://fluentassertions.com/introduction)
 
+### Strict and Loose mode
+
+Be default **RestVerifier** is in _Loose_ mode. In this mode, all methods returned by GetMethods will be executed and tested. To skip a specific method, you can mark it as Skip().
+
+If you want to have a better control on what methods should be tested (probably you would like to run only one method), then you can switch to Strict mode. In this mode, RestVerifier will test only methods configured in ConfigureVerify or ConfigureSetup section. So basically you need to provide a list of methods to test. Of course still methods you configure must be included in GetMethods!
+
+**Example**
+
+GetMethods retunrs:
+`GetMethod1`
+`GetMethod2`
+`GetMethod3`
+`GetMethod4`
+
+**Configuration**
+
+```cs
+_builder.ConfigureVerify(x =>
+{
+    x.Verify(b => b.GetMethod1(Behavior.Transform<JobDTO>(h => h.Id)));
+});
+
+_builder.ConfigureSetup(x =>
+{
+    x.Setup(b => b.GetMethod3(Behavior.Generate<PersonDTO>()));
+});
+
+```
+In **Loose **mode all methods will be tested `GetMethod1` `GetMethod2` `GetMethod3` `GetMethod4`
+
+In **Strict** mode only configured methods will be tested: `GetMethod1` `GetMethod3`
+
 ## Parameters
 
 ### Specify test values
