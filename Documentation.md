@@ -223,6 +223,46 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
 ```
 In this example we inform **RestVerifier** to create an instance of _UploadAvatarParameter_ class and fill it with the client parameters;
 
+### Global parameters transformation
+If you have many client methods where we should ignore the same parameter type, we can configure this globaly.
+
+**Client side**
+```cs
+Task<Guid> TestMethod1(ManualDTO manual,FileMetaData fileParam);
+
+Task<string> TestMethod2(ManualDTO manual,PersonDTO person,DateTime date);
+```
+
+**ASP.NET**
+```cs
+[HttpPost]
+public async Task<IActionResult> TestMethod1([FromBody] FileMetaData? uploadParam)
+{
+     ...
+}
+[HttpPost]
+public async Task<IActionResult> TestMethod2([FromBody] PersonDTO person,[FromQuery]DateTime date)
+{
+     ...
+}
+```
+
+**Configuration**
+```cs
+builder.ConfigureVerify(cons =>
+{
+    config.Transform((paramInfo, paramValue) =>
+    {
+         if (paramValue.Value is ManualDTO)
+         {
+              paramValue.Ignore = true;
+         }
+    });
+});
+```
+In this example we have two methods with _ManualDTO_ parameter. Do need to ignore them in verification process. We can do this globally (per value Type)
+
+
 ### Parameters matching strategies
 
 By default RestVerifier use a position of every parameter to determine which client parameter compare to specific WebAPI param. For example:
@@ -387,44 +427,6 @@ builder.ConfigureVerify(cons =>
 
 **WebAPI** returns type _FileAccessToken_ but client code **Guid** only. In the configuration, we define, how to convert one type to another.
 
-### Global parameters transformation
-If you have many client methods where we should ignore the same parameter type, we can configure this globaly.
-
-**Client side**
-```cs
-Task<Guid> TestMethod1(ManualDTO manual,FileMetaData fileParam);
-
-Task<string> TestMethod2(ManualDTO manual,PersonDTO person,DateTime date);
-```
-
-**ASP.NET**
-```cs
-[HttpPost]
-public async Task<IActionResult> TestMethod1([FromBody] FileMetaData? uploadParam)
-{
-     ...
-}
-[HttpPost]
-public async Task<IActionResult> TestMethod2([FromBody] PersonDTO person,[FromQuery]DateTime date)
-{
-     ...
-}
-```
-
-**Configuration**
-```cs
-builder.ConfigureVerify(cons =>
-{
-    config.Transform((paramInfo, paramValue) =>
-    {
-         if (paramValue.Value is ManualDTO)
-         {
-              paramValue.Ignore = true;
-         }
-    });
-});
-```
-In this example we have two methods with _ManualDTO_ parameter. Do need to ignore them in verification process. We can do this globally (per value Type)
 
 ### Global return value transformations
 
