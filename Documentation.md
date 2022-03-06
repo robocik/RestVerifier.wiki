@@ -132,6 +132,7 @@ In this example first value will be generated but second is specified as an empt
 **RestVerifier** assumes that every client method parameter will be sent to the WebAPI and therefore generate a value for every parameter and register it for verification. Then on the ASP.NET side it will verify if all transfered parameters are equals. Basically if your client method has 2 parameters, then **RestVerifier** expects that in your controller you will also have two parameters. But sometimes this is not the case. You can inform **RestVerifier** that specific parameter should be ignore (it will not be verified on the server side):
 
 For example:
+
 **Client side**
 ```cs
 Task UploadAvatarFull(UploadFileParam fileParam, Stream fileContent);
@@ -154,6 +155,45 @@ protected override void ConfigureVerifier(IGlobalSetupStarter<FileDataService> b
         x.Verify(g => g.UploadAvatarFull(Behavior.Verify<UploadFileParam>(), Behavior.Ignore<Stream>()));
     });
 }
+```
+
+### Ignore parameter if test data has a specific value
+
+Sometime our client method doesn't send a default value of a parameter. In this case we need to inform **RestVerifier** to skip verifying this parameter in such situation.
+
+For example:
+
+**Client side**
+```cs
+public async Task<int> GetStatus(int value,byte testMode)
+{
+   var url = GetUrl($"weatherforecast/GetStatus?value={value}");
+   if (testMode!=0)
+   {
+       url = QueryHelpers.AddQueryString(url, "testMode", testMode.ToString());
+   }
+   return await Execute(async httpClient =>
+   {
+       var res = await httpClient.GetFromJsonAsync<int>(url, CreateOptions()).ConfigureAwait(false);
+       return res!;
+   }).ConfigureAwait(false);
+}
+```
+
+**ASP.NET**
+```cs
+[HttpGet("GetStatus")]
+public int GetStatus(int value, byte testMode)
+```
+
+As you can see int client method, if **testMode** is 0 then we do not add this value to query string. In this case we want **RestVerifier** check this parameter for every values except 0. If test value for this parameter will be 0 (test data are random) then this parameter should be ignored.
+
+**Configuration**
+```cs
+_builder.ConfigureVerify(x =>
+{
+   x.Verify(b => b.GetStatus(Behavior.Verify<int>(),Behavior.Verify<byte>(0)));
+});
 ```
 
 ### Simple parameter transformation
