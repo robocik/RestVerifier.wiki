@@ -529,7 +529,7 @@ _builder.CheckExceptionHandling<ArgumentNullException>();
 By turning on checking exception handling, **RestVerifier** first perform a standard test (normal scenario) and then throw and check every configured exception.
 Exception type provided in this method informs **RestVerifier**, what exception should be thrown.
 
-By default, RestVerifier will check whether the thrown exception is correctly propagated to the client code which means that on the client side we expect the same exception type. If you want to change this behavior (for example in your client code you have a try...catch block and you wrap all exception to just one type, then you can configure RestVerifier to not to check the exception type:
+By default, **RestVerifier** will check whether the thrown exception is correctly propagated to the client code which means that on the client side we expect the same exception type. If you want to change this behavior (for example in your client code you have a try...catch block and you wrap all exception to just one type, then you can configure **RestVerifier** to not to check the exception type:
 
 ```cs
 _builder.ConfigureVerify(x =>
